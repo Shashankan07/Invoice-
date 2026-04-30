@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow update: if isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+      allow create: if isOwner(userId) && incoming().keys().hasAll(['email', 'createdAt']) && incoming().keys().size() >= 2;
+    }
+
+    match /customers/{customerId} {
+      function isValidCustomer() {
+        return incoming().userId == request.auth.uid &&
+          incoming().name is string && incoming().name.size() <= 200 &&
+          incoming().address is string && incoming().address.size() <= 500 &&
+          incoming().gstin is string && incoming().gstin.size() <= 50 &&
+          incoming().state is string && incoming().state.size() <= 100 &&
+          incoming().stateCode is string && incoming().stateCode.size() <= 10;
+      }
+
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidCustomer() && incoming().keys().hasAll(['name', 'address', 'gstin', 'state', 'stateCode', 'userId']);
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidCustomer() && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /invoices/{invoiceId} {
+      function isValidInvoice() {
+        return incoming().userId == request.auth.uid &&
+          incoming().invoiceNo is string && incoming().invoiceNo.size() <= 100 &&
+          incoming().createdAt is number;
+      }
+
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidInvoice() && incoming().keys().hasAll(['userId', 'invoiceNo', 'createdAt']);
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidInvoice() && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}

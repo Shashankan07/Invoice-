@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with roles.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customers for the invoices",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "gstin": { "type": "string" },
+        "state": { "type": "string" },
+        "stateCode": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["name", "address", "gstin", "state", "stateCode", "userId"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "An invoice containing items",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "invoiceNo": { "type": "string" },
+        "invoiceDate": { "type": "string" },
+        "vendorCode": { "type": "string" },
+        "ourDcNo": { "type": "string" },
+        "ourDcDate": { "type": "string" },
+        "transportMode": { "type": "string" },
+        "yourPoNo": { "type": "string" },
+        "yourPoDate": { "type": "string" },
+        "vehicleNo": { "type": "string" },
+        "yourDcNo": { "type": "string" },
+        "yourDcDate": { "type": "string" },
+        "eWayNo": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "invoiceNo", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Customer list specific to the user"
+    },
+    "invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Invoices specific to the user"
+    }
+  }
+}
